@@ -1,0 +1,29 @@
+<template id="blockEditorTemplate">
+    <div class="block-editor-modal" id="blockEditorModal">
+        <div class="block-editor-overlay"></div>
+        <div class="block-editor-content">
+            <div class="block-editor-header">
+                <h2 class="block-editor-title"></h2>
+                <button class="block-editor-close" title="Close editor" aria-label="Close editor"><img src="images/clear.svg" alt="" width="16" height="16"></button>
+            </div>
+            <div class="block-editor-body">
+                <div class="block-editor-preview">
+                    <p>Click to place pads - Drag to move - Click pad to select</p>
+                    <canvas id="blockEditorCanvas" style="border: 1px solid #ccc; cursor: crosshair;"></canvas>
+                </div>
+                <div class="block-editor-controls">
+                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 15px;">
+                        <input type="checkbox" id="snapToEdgesCheckbox">
+                        <label for="snapToEdgesCheckbox" id="snapToEdgesLabel"></label>
+                    </div>
+                    <h3 id="blockEditorPadsTitle"></h3>
+                    <div id="blockEditorPadsList" class="block-editor-pads-list"></div>
+                    <button id="blockEditorClearPads" class="btn btn-tool btn-danger">Clear All Pads</button>
+                </div>
+            </div>
+            <div class="block-editor-footer">
+                <button id="blockEditorSave" class="btn btn-primary">Done</button>
+            </div>
+        </div>
+    </div>
+</template>

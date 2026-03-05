@@ -1,0 +1,16 @@
+<div class="toolbar-group">
+    <button id="rotateBtn" class="toolbar-btn" title="Rotate selected block (15°)" aria-label="Rotate"><img src="images/rotate.svg" alt="" width="16" height="16"></button>
+    <button id="deleteBtn" class="toolbar-btn toolbar-btn-danger" title="Delete selected block" aria-label="Delete"><img src="images/delete.svg" alt="" width="16" height="16"></button>
+    <button id="clearCanvasBtn" class="toolbar-btn toolbar-btn-danger" title="Clear canvas" aria-label="Clear Canvas"><img src="images/clear.svg" alt="" width="16" height="16"></button>
+</div>
+<div class="toolbar-divider"></div>
+<div class="toolbar-group">
+    <label for="gridSize" class="toolbar-label" title="Grid size in mm">Grid:</label>
+    <input type="number" id="gridSize" class="toolbar-input-number" min="1" value="5" title="Grid size in mm">
+</div>
+<div class="toolbar-divider"></div>
+<div class="toolbar-group">
+    <label for="scale" class="toolbar-label" title="Canvas zoom level">Zoom:</label>
+    <input type="range" id="scale" class="toolbar-range" min="0.5" max="3" step="0.1" value="1" title="Canvas zoom level">
+    <span id="scaleValue" class="toolbar-scale-display">1.0x</span>
+</div>

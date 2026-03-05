@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Circuit Block Game</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <div class="main-content">
+            <aside class="control-panel">
+                <section class="project-name" data-load="projectName"></section>
+
+                <section class="block-definition" data-load="defineBlock"></section>
+
+                <section class="block-library" data-load="blockLibrary"></section>
+
+                <section class="actions" data-load="export"></section>
+
+                <section class="save-load" data-load="saveLoad"></section>
+            </aside>
+
+            <div class="canvas-area">
+                <div class="canvas-toolbar" data-load="canvasToolbar"></div>
+                <div class="canvas-container" data-load="canvas"></div>
+                <div class="block-editor" data-load="blockEditor"></div>
+            </div>
+        </div>
+    </div>
+    <footer>
+        <p>Copyright &copy; 2026  Ben McGee (ben<img src=images/near.svg style="width:10px;" />kf0agp.com) - All rights reserved.</p>
+        <p>I probably won't answer your emails if I don't know you. Submit a PR or add an issue on GitHub instead.</p>
+    </footer>
+
+    <script src="app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async function() {
+            await init();
+        });
+    </script>
+</body>
+</html>
