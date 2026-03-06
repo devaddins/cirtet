@@ -48,7 +48,7 @@
         function drawBlockPreview() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-            ctx.fillStyle = block.color;
+            ctx.fillStyle = '#e0e0e0';
             const blockWidth = block.width * scale;
             const blockHeight = block.height * scale;
             const offsetX = (canvas.width - blockWidth) / 2;

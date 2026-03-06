@@ -13,7 +13,6 @@
         const nameInput = document.getElementById('blockName');
         const widthInput = document.getElementById('blockWidth');
         const heightInput = document.getElementById('blockHeight');
-        const colorInput = document.getElementById('blockColor');
 
         const name = nameInput.value.trim();
         if (!name) {
@@ -23,7 +22,6 @@
 
         const width = parseFloat(widthInput.value);
         const height = parseFloat(heightInput.value);
-        const color = colorInput.value;
 
         if (width <= 0 || height <= 0 || Number.isNaN(width) || Number.isNaN(height)) {
             alert('Width and height must be positive');
@@ -35,7 +33,6 @@
                 name,
                 width,
                 height,
-                color,
             },
         }));
 

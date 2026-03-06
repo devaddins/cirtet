@@ -24,6 +24,18 @@
                 detail: { scale: parseFloat(e.target.value) }
             }));
         });
+
+        document.getElementById('backgroundColor').addEventListener('input', (e) => {
+            document.dispatchEvent(new CustomEvent('canvasToolbar:backgroundColorChanged', {
+                detail: { color: e.target.value }
+            }));
+        });
+
+        document.getElementById('padColor').addEventListener('input', (e) => {
+            document.dispatchEvent(new CustomEvent('canvasToolbar:padColorChanged', {
+                detail: { color: e.target.value }
+            }));
+        });
     }
 
     initCanvasToolbar();

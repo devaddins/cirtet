@@ -58,22 +58,23 @@ const appState = {
     canvas: null,
     ctx: null,
     hasUnsavedChanges: false, // dirty/clean flag 
+    backgroundColor: '#ffffff', // project-wide background color
+    padColor: '#ff6b6b', // project-wide pad color
 };
 
 class Block {
-    constructor(id, name, width, height, color) {
+    constructor(id, name, width, height) {
         this.id = id;
         this.name = name;
         this.width = width; // in mm
         this.height = height; // in mm
-        this.color = color;
         this.pads = []; // array of {x, y} pad location
     }
 }
 
 class PlacedBlock extends Block {
-    constructor(id, name, width, height, color, x, y, rotation = 0) {
-        super(id, name, width, height, color);
+    constructor(id, name, width, height, x, y, rotation = 0) {
+        super(id, name, width, height);
         this.x = x; // position in mm
         this.y = y;
         this.rotation = rotation; // in degrees
@@ -186,6 +187,10 @@ function setupEventListeners() {
     document.addEventListener('canvas:canvasCleared', handleCanvasCleared);
     document.addEventListener('canvas:needsRedraw', handleCanvasNeedsRedraw);
 
+    // canvas toolbar
+    document.addEventListener('canvasToolbar:backgroundColorChanged', handleBackgroundColorChanged);
+    document.addEventListener('canvasToolbar:padColorChanged', handlePadColorChanged);
+
     // export
     document.addEventListener('export:svgRequested', exportSvg);
     document.addEventListener('export:pngRequested', exportPng);
@@ -213,7 +218,7 @@ function setupBeforeUnloadHandler() {
 }
 
 function handleDefineBlockCreateRequested(event) {
-    const { name, width, height, color } = event.detail || {};
+    const { name, width, height } = event.detail || {};
     if (!name || width <= 0 || height <= 0) {
         return;
     }
@@ -222,8 +227,7 @@ function handleDefineBlockCreateRequested(event) {
         Math.random().toString(36).substring(7),
         name,
         width,
-        height,
-        color
+        height
     );
 
     appState.blocks.push(block);
@@ -243,7 +247,6 @@ function getSerializableBlocks() {
         name: block.name,
         width: block.width,
         height: block.height,
-        color: block.color,
         pads: block.pads.map((pad) => ({ x: pad.x, y: pad.y })),
     }));
 }
@@ -270,7 +273,6 @@ function handleBlockEditRequested(event) {
                 name: block.name,
                 width: block.width,
                 height: block.height,
-                color: block.color,
                 pads: block.pads.map(pad => ({ x: pad.x, y: pad.y })),
             },
         },
@@ -315,7 +317,6 @@ function handleCanvasBlockPlaced(event) {
         block.name,
         block.width,
         block.height,
-        block.color,
         x - block.width / 2,
         y - block.height / 2,
         0
@@ -376,6 +377,18 @@ function handleCanvasNeedsRedraw() {
     notifyCanvasStateUpdated();
 }
 
+function handleBackgroundColorChanged(event) {
+    appState.backgroundColor = event.detail?.color || '#ffffff';
+    markDirty();
+    notifyCanvasStateUpdated();
+}
+
+function handlePadColorChanged(event) {
+    appState.padColor = event.detail?.color || '#ff6b6b';
+    markDirty();
+    notifyCanvasStateUpdated();
+}
+
 function notifyCanvasStateUpdated() {
     const selectedBlock = appState.placedBlocks.find((b) => b.uuid === appState.selectedBlockId);
 
@@ -386,7 +399,6 @@ function notifyCanvasStateUpdated() {
                 name: block.name,
                 width: block.width,
                 height: block.height,
-                color: block.color,
                 x: block.x,
                 y: block.y,
                 rotation: block.rotation,
@@ -396,6 +408,8 @@ function notifyCanvasStateUpdated() {
             selectedBlockId: appState.selectedBlockId,
             selectedBlockInfo: selectedBlock ? `Selected: ${selectedBlock.name} (${selectedBlock.rotation}°)` : 'No block selected',
             gridSize: appState.gridSize,
+            backgroundColor: appState.backgroundColor,
+            padColor: appState.padColor,
         },
     }));
 }
@@ -407,7 +421,7 @@ function exportSvg() {
     }
 
     let svg = `<svg width="${canvas.width}" height="${canvas.height}" xmlns="http://www.w3.org/2000/svg">`;
-    svg += `<rect width="100%" height="100%" fill="white"/>`;
+    svg += `<rect width="100%" height="100%" fill="${appState.backgroundColor}"/>`;
 
     appState.placedBlocks.forEach((block) => {
         const mmToPixels = 10;
@@ -421,7 +435,7 @@ function exportSvg() {
         svg += `
             <g transform="translate(${centerX}, ${centerY}) rotate(${block.rotation})">
                 <rect x="${-width / 2}" y="${-height / 2}" width="${width}" height="${height}" 
-                      fill="${block.color}" stroke="#333" stroke-width="2"/>
+                      fill="#e0e0e0" stroke="#333" stroke-width="2"/>
                 
                 <!-- Pads -->`;
 
@@ -432,7 +446,7 @@ function exportSvg() {
                 const padY = (pad.y - block.height / 2) * mmToPixels;
                 svg += `
                 <rect x="${padX - padSize / 2}" y="${padY - padSize / 2}" width="${padSize}" height="${padSize}" 
-                      fill="#ff6b6b" stroke="#c92a2a" stroke-width="1"/>`;
+                      fill="${appState.padColor}" stroke="#c92a2a" stroke-width="1"/>`;
             });
         }
 
@@ -541,9 +555,19 @@ function loadProjectData(projectData) {
         document.getElementById('gridSize').value = projectData.gridSize;
     }
 
+    if (projectData.backgroundColor) {
+        appState.backgroundColor = projectData.backgroundColor;
+        document.getElementById('backgroundColor').value = projectData.backgroundColor;
+    }
+
+    if (projectData.padColor) {
+        appState.padColor = projectData.padColor;
+        document.getElementById('padColor').value = projectData.padColor;
+    }
+
     if (projectData.blocks && Array.isArray(projectData.blocks)) {
         projectData.blocks.forEach(blockData => {
-            const block = new Block(blockData.id, blockData.name, blockData.width, blockData.height, blockData.color);
+            const block = new Block(blockData.id, blockData.name, blockData.width, blockData.height);
             if (blockData.pads) {
                 block.pads = blockData.pads.map(pad => ({ x: pad.x, y: pad.y }));
             }
@@ -553,7 +577,7 @@ function loadProjectData(projectData) {
 
     if (projectData.placedBlocks && Array.isArray(projectData.placedBlocks)) {
         projectData.placedBlocks.forEach(blockData => {
-            const placedBlock = new PlacedBlock(blockData.id, blockData.name, blockData.width, blockData.height, blockData.color, blockData.x, blockData.y, blockData.rotation);
+            const placedBlock = new PlacedBlock(blockData.id, blockData.name, blockData.width, blockData.height, blockData.x, blockData.y, blockData.rotation);
             placedBlock.uuid = blockData.uuid;
             if (blockData.pads) {
                 placedBlock.pads = blockData.pads.map(pad => ({ x: pad.x, y: pad.y }));
@@ -573,7 +597,6 @@ function saveProjectData(projectName) {
             name: block.name,
             width: block.width,
             height: block.height,
-            color: block.color,
             pads: block.pads.map(pad => ({ x: pad.x, y: pad.y }))
         })),
         placedBlocks: appState.placedBlocks.map(block => ({
@@ -581,14 +604,15 @@ function saveProjectData(projectName) {
             name: block.name,
             width: block.width,
             height: block.height,
-            color: block.color,
             x: block.x,
             y: block.y,
             rotation: block.rotation,
             uuid: block.uuid,
             pads: block.pads.map(pad => ({ x: pad.x, y: pad.y }))
         })),
-        gridSize: appState.gridSize
+        gridSize: appState.gridSize,
+        backgroundColor: appState.backgroundColor,
+        padColor: appState.padColor
     };
     return projectData;
 }
