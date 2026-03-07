@@ -177,6 +177,7 @@ function setupEventListeners() {
 
     // block editor
     document.addEventListener('blockEditor:stateChanged', handleBlockEditorStateChanged);
+    document.addEventListener('blockEditor:nameChanged', handleBlockEditorNameChanged);
 
     // canvas
     document.addEventListener('canvas:blockPlaced', handleCanvasBlockPlaced);
@@ -299,6 +300,21 @@ function handleBlockEditorStateChanged(event) {
     const block = appState.blocks.find((b) => b.id === blockId);
     if (block) {
         block.pads = pads.map(pad => ({ x: pad.x, y: pad.y }));
+        markDirty();
+        syncBlockLibrary();
+        document.dispatchEvent(new CustomEvent('canvas:needsRedraw'));
+    }
+}
+
+function handleBlockEditorNameChanged(event) {
+    const { blockId, name } = event.detail || {};
+    if (!blockId || !name) {
+        return;
+    }
+
+    const block = appState.blocks.find((b) => b.id === blockId);
+    if (block) {
+        block.name = name;
         markDirty();
         syncBlockLibrary();
         document.dispatchEvent(new CustomEvent('canvas:needsRedraw'));

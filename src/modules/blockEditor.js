@@ -21,6 +21,7 @@
 
         let selectedPadIndex = -1;
         let isDraggingPad = false;
+        let didDragPad = false;
         let snapToEdges = true;
         const snapThreshold = PAD_SIZE_MM;
 
@@ -30,8 +31,9 @@
         const padsList = modal.querySelector('#blockEditorPadsList');
         const snapCheckbox = modal.querySelector('#snapToEdgesCheckbox');
         const snapLabel = modal.querySelector('#snapToEdgesLabel');
+        const nameInput = modal.querySelector('#blockEditorNameInput');
 
-        title.textContent = `Edit Block: ${block.name}`;
+        nameInput.value = block.name;
         canvas.width = canvasSize;
         canvas.height = canvasSize;
         snapCheckbox.checked = snapToEdges;
@@ -147,6 +149,7 @@
             if (padIndex !== -1) {
                 selectedPadIndex = padIndex;
                 isDraggingPad = true;
+                didDragPad = false;
                 canvas.style.cursor = 'grabbing';
                 drawBlockPreview();
                 updatePadsList();
@@ -199,6 +202,7 @@
                     const pad = block.pads[selectedPadIndex];
                     pad.x = relX / scale;
                     pad.y = relY / scale;
+                    didDragPad = true;
                     document.dispatchEvent(new CustomEvent('blockEditor:stateChanged', {
                         detail: {
                             blockId: block.id,
@@ -232,7 +236,10 @@
         });
 
         canvas.addEventListener('click', (e) => {
-            if (isDraggingPad) return;
+            if (didDragPad) {
+                didDragPad = false;
+                return;
+            }
 
             const rect = canvas.getBoundingClientRect();
             const canvasX = e.clientX - rect.left;
@@ -280,6 +287,20 @@
 
         snapCheckbox.addEventListener('change', (e) => {
             snapToEdges = e.target.checked;
+        });
+
+        nameInput.addEventListener('input', (e) => {
+            const newName = e.target.value.trim();
+            if (newName) {
+                block.name = newName;
+                title.textContent = `Edit Block: ${block.name}`;
+                document.dispatchEvent(new CustomEvent('blockEditor:nameChanged', {
+                    detail: {
+                        blockId: block.id,
+                        name: block.name,
+                    },
+                }));
+            }
         });
 
         modal.querySelector('.block-editor-close').addEventListener('click', () => closeBlockEditor(modal));
