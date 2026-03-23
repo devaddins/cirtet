@@ -17,6 +17,8 @@
         dragOffsetY: 0,
         scale: 1,
         gridSize: 5,
+        backgroundColor: '#ffffff',
+        padColor: '#ff6b6b',
     };
 
     let draggedBlockData = null;
@@ -31,7 +33,7 @@
     }
 
     function handleStateUpdated(event) {
-        const { placedBlocks, selectedBlockId, selectedBlockInfo, gridSize } = event.detail || {};
+        const { placedBlocks, selectedBlockId, selectedBlockInfo, gridSize, backgroundColor, padColor } = event.detail || {};
 
         if (placedBlocks) {
             canvasState.placedBlocks = placedBlocks;
@@ -41,6 +43,12 @@
         }
         if (gridSize !== undefined) {
             canvasState.gridSize = gridSize;
+        }
+        if (backgroundColor !== undefined) {
+            canvasState.backgroundColor = backgroundColor;
+        }
+        if (padColor !== undefined) {
+            canvasState.padColor = padColor;
         }
         if (selectedBlockInfo !== undefined) {
             const infoEl = document.getElementById('selectedBlockInfo');
@@ -336,7 +344,7 @@
         const ctx = canvasState.ctx;
         const canvas = canvasState.canvas;
 
-        ctx.fillStyle = 'white';
+        ctx.fillStyle = canvasState.backgroundColor;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
         drawGrid(ctx, canvas.width, canvas.height);
@@ -386,7 +394,7 @@
         ctx.translate(centerX, centerY);
         ctx.rotate((block.rotation * Math.PI) / 180);
 
-        ctx.fillStyle = block.color;
+        ctx.fillStyle = '#e0e0e0';
         ctx.fillRect(-width / 2, -height / 2, width, height);
 
         ctx.strokeStyle = isSelected ? '#ff0000' : '#333';
@@ -400,7 +408,7 @@
                 const padX = (pad.x - block.width / 2) * mmToPixels;
                 const padY = (pad.y - block.height / 2) * mmToPixels;
 
-                ctx.fillStyle = '#ff6b6b';
+                ctx.fillStyle = canvasState.padColor;
                 ctx.fillRect(padX - padSize / 2, padY - padSize / 2, padSize, padSize);
                 ctx.strokeStyle = '#c92a2a';
                 ctx.lineWidth = 1;

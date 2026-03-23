@@ -33,7 +33,6 @@
             blockEl.dataset.blockId = block.id;
 
             blockEl.innerHTML = `
-                <div class="block-color-preview" style="background-color: ${block.color}"></div>
                 <div class="block-item-info">
                     <span class="block-item-name">${block.name}</span>
                     <span class="block-item-size">${block.width}×${block.height}mm</span>
