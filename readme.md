@@ -93,7 +93,6 @@ The application will start on `http://localhost:3000`, just open it in your web 
 5. **Export**:
    - Save project for later editing
    - Export as SVG or PNG for fabrication
-   - Print directly for transfer to PCB
 
 ## Technical Details
 
@@ -123,7 +122,7 @@ Projects are saved as JSON files with the following structure:
 - Complete block and pad management system
 - Canvas with zoom, pan, and grid
 - Save/load project functionality
-- Export to SVG, PNG, and print
+- Export to SVG, PNG
 - Horizontal toolbar interface
 - Edge snapping for precise pad placement
 
@@ -131,7 +130,7 @@ Projects are saved as JSON files with the following structure:
 
 Copyright (c) 2026 Ben McGee kf0agp.com - All rights reserved.
 
-This project is open source and available for use by anyone but there is not warranty of any kind. Feel free to modify as needed for your projects. Please credit the original author if you use or build upon this work. Please don't distribute this code as part of a commercial product without permission.
+This project is open source and available for use by anyone but there is no warranty of any kind. Feel free to modify as needed for your projects. Please credit the original author if you use or build upon this work. Please don't distribute this code as part of a commercial product without permission.
 
 
 ## Contributing

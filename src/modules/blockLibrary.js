@@ -40,6 +40,7 @@
                 </div>
                 <div class="block-item-buttons">
                     <button class="block-item-edit" data-action="edit" data-block-id="${block.id}" title="Edit pads" aria-label="Edit pads"><img src="images/edit.svg" alt="" width="14" height="14"></button>
+                    <button class="block-item-copy" data-action="copy" data-block-id="${block.id}" title="Copy block" aria-label="Copy block"><img src="images/copy.svg" alt="" width="14" height="14"></button>
                     <button class="block-item-delete" data-action="delete" data-block-id="${block.id}" title="Delete block" aria-label="Delete block"><img src="images/delete.svg" alt="" width="14" height="14"></button>
                 </div>
             `;
@@ -71,6 +72,13 @@
 
         if (action === 'delete') {
             document.dispatchEvent(new CustomEvent('blockLibrary:deleteRequested', {
+                detail: { blockId },
+            }));
+            return;
+        }
+
+        if (action === 'copy') {
+            document.dispatchEvent(new CustomEvent('blockLibrary:copyRequested', {
                 detail: { blockId },
             }));
         }

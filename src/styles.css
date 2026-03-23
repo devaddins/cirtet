@@ -296,6 +296,7 @@ header p {
 }
 
 .block-item-edit,
+.block-item-copy,
 .block-item-delete {
     background: none;
     border: none;
@@ -310,8 +311,13 @@ header p {
 }
 
 .block-item-edit img,
+.block-item-copy img,
 .block-item-delete img {
     display: block;
+}
+
+.block-item-copy {
+    line-height: 0;
 }
 
 .block-item-delete {
@@ -319,6 +325,10 @@ header p {
 }
 
 .block-item-edit:hover {
+    color: #2980b9;
+}
+
+.block-item-copy:hover {
     color: #2980b9;
 }
 

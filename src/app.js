@@ -172,6 +172,7 @@ function setupEventListeners() {
 
     // block library
     document.addEventListener('blockLibrary:editRequested', handleBlockEditRequested);
+    document.addEventListener('blockLibrary:copyRequested', handleBlockCopyRequested);
     document.addEventListener('blockLibrary:deleteRequested', handleBlockDeleteRequested);
     document.addEventListener('blocks:refreshRequested', syncBlockLibrary);
 
@@ -289,6 +290,57 @@ function handleBlockDeleteRequested(event) {
     appState.blocks = appState.blocks.filter((b) => b.id !== blockId);
     markDirty();
     syncBlockLibrary();
+}
+
+function buildSuggestedCopyName(blockName) {
+    const name = String(blockName || '');
+    const match = name.match(/^(.*?)(\d+)$/);
+
+    if (!match) {
+        return `${name} Copy`;
+    }
+
+    const [, prefix, numberText] = match;
+    const incremented = String(parseInt(numberText, 10) + 1).padStart(numberText.length, '0');
+    return `${prefix}${incremented}`;
+}
+
+function handleBlockCopyRequested(event) {
+    const blockId = event.detail?.blockId;
+    if (!blockId) {
+        return;
+    }
+
+    const sourceBlock = appState.blocks.find((b) => b.id === blockId);
+    if (!sourceBlock) {
+        return;
+    }
+
+    const suggestedName = buildSuggestedCopyName(sourceBlock.name);
+    const newNameInput = prompt('Enter name for copied block:', suggestedName);
+
+    if (newNameInput === null) {
+        return;
+    }
+
+    const newName = newNameInput.trim();
+    if (!newName) {
+        alert('Please enter a block name');
+        return;
+    }
+
+    const copiedBlock = new Block(
+        Math.random().toString(36).substring(7),
+        newName,
+        sourceBlock.width,
+        sourceBlock.height
+    );
+    copiedBlock.pads = sourceBlock.pads.map((pad) => ({ x: pad.x, y: pad.y }));
+
+    appState.blocks.push(copiedBlock);
+    markDirty();
+    syncBlockLibrary();
+    drawCanvas();
 }
 
 function handleBlockEditorStateChanged(event) {
